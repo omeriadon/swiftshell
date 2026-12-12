@@ -22,9 +22,9 @@ public protocol Context: CustomDebugStringConvertible {
 	var currentdirectory: String { get set }
 }
 
-extension Context {
+public extension Context {
 	/** A textual representation of this instance, suitable for debugging. */
-	public var debugDescription: String {
+	var debugDescription: String {
 		var result = ""
 		debugPrint("stdin:", stdin, "stdout:", stdout, "stderror:", stderror, "currentdirectory:", currentdirectory, to: &result)
 		debugPrint("env:", env, to: &result)
@@ -93,9 +93,7 @@ public final class MainContext: Context, CommandRunning {
 	public var encoding = String.Encoding.utf8 // TODO: get encoding from environmental variable LC_CTYPE.
 
 	public lazy var env = ProcessInfo.processInfo.environment as [String: String]
-	public lazy var stdin: ReadableStream = {
-		FileHandleStream(FileHandle.standardInput, encoding: self.encoding)
-	}()
+	public lazy var stdin: ReadableStream = FileHandleStream(FileHandle.standardInput, encoding: self.encoding)
 
 	public lazy var stdout: WritableStream = {
 		let stdout = StdoutStream.default
@@ -103,9 +101,7 @@ public final class MainContext: Context, CommandRunning {
 		return stdout
 	}()
 
-	public lazy var stderror: WritableStream = {
-		FileHandleStream(FileHandle.standardError, encoding: self.encoding)
-	}()
+	public lazy var stderror: WritableStream = FileHandleStream(FileHandle.standardError, encoding: self.encoding)
 
 	/**
 	 The current working directory.
@@ -116,7 +112,7 @@ public final class MainContext: Context, CommandRunning {
 	 This directory is also used as the base for relative URLs.
 	 */
 	public var currentdirectory: String {
-		get { return Files.currentDirectoryPath + "/" }
+		get { Files.currentDirectoryPath + "/" }
 		set {
 			if !Files.changeCurrentDirectoryPath(newValue) {
 				exit(errormessage: "Could not change the working directory to \(newValue)")

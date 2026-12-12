@@ -9,9 +9,9 @@ import Foundation
 
 // MARK: Bash
 
-extension CommandRunning {
+public extension CommandRunning {
 	@available(*, unavailable, message: "Use `run(bash: ...).stdout` instead.")
-	@discardableResult public func run(bash bashcommand: String, combineOutput: Bool = false) -> String {
+	@discardableResult func run(bash bashcommand: String, combineOutput: Bool = false) -> String {
 		fatalError()
 	}
 
@@ -19,7 +19,7 @@ extension CommandRunning {
 	///
 	/// - parameter bashcommand: the bash shell command.
 	/// - parameter combineOutput: if true then stdout and stderror go to the same stream. Default is false.
-	@discardableResult public func run(bash bashcommand: String, combineOutput: Bool = false) -> RunOutput {
+	@discardableResult func run(bash bashcommand: String, combineOutput: Bool = false) -> RunOutput {
 		run("/bin/bash", "-c", bashcommand, combineOutput: combineOutput)
 	}
 
@@ -28,7 +28,7 @@ extension CommandRunning {
 
 	 - parameter bashcommand: the bash shell command.
 	 */
-	public func runAsync(bash bashcommand: String, file: String = #file, line: Int = #line) -> AsyncCommand {
+	func runAsync(bash bashcommand: String, file: String = #file, line: Int = #line) -> AsyncCommand {
 		runAsync("/bin/bash", "-c", bashcommand, file: file, line: line)
 	}
 
@@ -38,7 +38,7 @@ extension CommandRunning {
 
 	 - parameter bashcommand: the bash shell command.
 	 */
-	public func runAsyncAndPrint(bash bashcommand: String, file: String = #file, line: Int = #line) -> PrintedAsyncCommand {
+	func runAsyncAndPrint(bash bashcommand: String, file: String = #file, line: Int = #line) -> PrintedAsyncCommand {
 		runAsyncAndPrint("/bin/bash", "-c", bashcommand, file: file, line: line)
 	}
 
@@ -48,7 +48,7 @@ extension CommandRunning {
 	 - parameter bashcommand: the bash shell command.
 	 - throws: a CommandError.returnedErrorCode if the return code is anything but 0.
 	 */
-	public func runAndPrint(bash bashcommand: String) throws {
+	func runAndPrint(bash bashcommand: String) throws {
 		try runAndPrint("/bin/bash", "-c", bashcommand)
 	}
 }

@@ -20,9 +20,9 @@ extension String: CommandRunning {
 	}
 }
 
-extension String {
+public extension String {
 	/// Splits text into lines (as separated by newlines).
-	public func lines() -> [String] {
+	func lines() -> [String] {
 		split(separator: "\n").map(String.init)
 	}
 }

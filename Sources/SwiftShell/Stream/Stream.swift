@@ -6,11 +6,11 @@
 
 import Foundation
 
-extension FileHandle {
+public extension FileHandle {
 	/// Reads what is available, as a String.
 	/// - Parameter encoding: the encoding to use.
 	/// - Returns: The contents as a String, or nil the end has been reached.
-	public func readSome(encoding: String.Encoding) -> String? {
+	func readSome(encoding: String.Encoding) -> String? {
 		let data = self.availableData
 
 		guard !data.isEmpty else { return nil }
@@ -23,7 +23,7 @@ extension FileHandle {
 
 	/// Reads to the end, as a String.
 	/// - Parameter encoding: the encoding to use.
-	public func read(encoding: String.Encoding) -> String {
+	func read(encoding: String.Encoding) -> String {
 		let data = self.readDataToEndOfFile()
 
 		guard let result = String(data: data, encoding: encoding) else {
@@ -34,8 +34,8 @@ extension FileHandle {
 	}
 }
 
-extension FileHandle {
-	public func write(_ string: String, encoding: String.Encoding = .utf8) {
+public extension FileHandle {
+	func write(_ string: String, encoding: String.Encoding = .utf8) {
 		#if !(os(macOS) || os(tvOS))
 		guard !string.isEmpty else { return }
 		#endif
@@ -61,26 +61,28 @@ public protocol ReadableStream: AnyObject, TextOutputStreamable, CommandRunning 
 	func read() -> String
 }
 
-extension ReadableStream {
-	public func readSome() -> String? {
+public extension ReadableStream {
+	func readSome() -> String? {
 		filehandle.readSome(encoding: encoding)
 	}
 
-	public func read() -> String {
+	func read() -> String {
 		filehandle.read(encoding: encoding)
 	}
 
 	/// Splits stream lazily into lines.
-	public func lines() -> LazySequence<AnySequence<String>> {
+	func lines() -> LazySequence<AnySequence<String>> {
 		AnySequence(PartialSourceLazySplitSequence({ self.readSome() }, separator: "\n").map(String.init)).lazy
 	}
 
 	/// Writes the text in this stream to the given TextOutputStream.
-	public func write<Target: TextOutputStream>(to target: inout Target) {
-		while let text = self.readSome() { target.write(text) }
+	func write<Target: TextOutputStream>(to target: inout Target) {
+		while let text = self.readSome() {
+			target.write(text)
+		}
 	}
 
-	public var context: Context {
+	var context: Context {
 		var context = CustomContext(main)
 		context.stdin = self
 		return context
@@ -90,7 +92,7 @@ extension ReadableStream {
 	/// If the source is a file this will read everything at once.
 	/// If the stream is empty and still open this will wait for more content or end-of-file.
 	/// - Returns: more data from the stream, or nil if we have reached the end.
-	public func readSomeData() -> Data? {
+	func readSomeData() -> Data? {
 		let data = filehandle.availableData
 		return !data.isEmpty ? data : nil
 	}
@@ -99,16 +101,16 @@ extension ReadableStream {
 	/// Marked with @discardableResult so that the stream can be read before
 	/// calling .finish() without causing any compiler warnings or requiring
 	/// developer work-arounds when the result will not be used (see #52 & #57)
-	@discardableResult public func readData() -> Data {
+	@discardableResult func readData() -> Data {
 		filehandle.readDataToEndOfFile()
 	}
 }
 
-extension ReadableStream {
+public extension ReadableStream {
 	/// Sets code to be executed whenever there is new output available.
 	/// - Note: if the stream is read from outside of `handler`, or more than once inside
 	/// it, it may be called once when stream is closed and empty.
-	public func onOutput(_ handler: @escaping (ReadableStream) -> Void) {
+	func onOutput(_ handler: @escaping (ReadableStream) -> Void) {
 		filehandle.readabilityHandler = { [weak self] _ in
 			self.map(handler)
 		}
@@ -117,7 +119,7 @@ extension ReadableStream {
 	/// Sets code to be executed whenever there is new text output available.
 	/// - Note: if the stream is read from outside of `handler`, or more than once inside
 	/// it, it may be called once when stream is closed and empty.
-	public func onStringOutput(_ handler: @escaping (String) -> Void) {
+	func onStringOutput(_ handler: @escaping (String) -> Void) {
 		self.onOutput { stream in
 			if let output = stream.readSome() {
 				handler(output)
@@ -139,12 +141,12 @@ public protocol WritableStream: AnyObject, TextOutputStream {
 	func close()
 }
 
-extension WritableStream {
-	public func write(_ x: String) {
+public extension WritableStream {
+	func write(_ x: String) {
 		filehandle.write(x, encoding: encoding)
 	}
 
-	public func close() {
+	func close() {
 		filehandle.closeFile()
 	}
 
@@ -158,7 +160,7 @@ extension WritableStream {
 	///   - separator: What to print between each item. Default is " ".
 	///   - terminator: What to print at the end. Default is newline.
 	@warn_unqualified_access
-	public func print(_ items: Any..., separator: String = " ", terminator: String = "\n") {
+	func print(_ items: Any..., separator: String = " ", terminator: String = "\n") {
 		var iterator = items.lazy.map(String.init(describing:)).makeIterator()
 		iterator.next().map(write)
 		while let item = iterator.next() {
@@ -169,7 +171,7 @@ extension WritableStream {
 	}
 
 	/// Writes data to the stream.
-	public func write(data: Data) {
+	func write(data: Data) {
 		filehandle.write(data)
 	}
 }

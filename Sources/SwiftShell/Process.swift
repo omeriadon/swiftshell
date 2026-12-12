@@ -9,11 +9,11 @@ import Foundation
 
 // MARK: Process
 
-extension Process {
+public extension Process {
 	/// Launches process.
 	///
 	/// - throws: CommandError.inAccessibleExecutable if command could not be executed.
-	public func launchThrowably() throws {
+	func launchThrowably() throws {
 		#if !os(macOS)
 		guard Files.isExecutableFile(atPath: self.executableURL!.path) else {
 			throw CommandError.inAccessibleExecutable(path: self.executableURL!.lastPathComponent)
@@ -38,7 +38,7 @@ extension Process {
 	///
 	/// - throws: `CommandError.returnedErrorCode(command: String, errorcode: Int)`
 	///   if the exit code is anything but 0.
-	public func finish() throws {
+	func finish() throws {
 		/// The full path to the executable + all arguments, each one quoted if it contains a space.
 		func commandAsString() -> String {
 			let path: String

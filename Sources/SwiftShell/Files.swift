@@ -45,7 +45,7 @@ public func open(_ path: String, encoding: String.Encoding = main.encoding) thro
 /** Opens a file for reading, throws if an error occurs. */
 public func open(_ path: URL, encoding: String.Encoding = main.encoding) throws -> ReadableStream {
 	do {
-		return FileHandleStream(try FileHandle(forReadingFrom: path), encoding: encoding)
+		return try FileHandleStream(FileHandle(forReadingFrom: path), encoding: encoding)
 	} catch {
 		try FileError.checkFile(path.path)
 		throw error

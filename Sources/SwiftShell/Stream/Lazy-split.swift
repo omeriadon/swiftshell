@@ -17,7 +17,8 @@ extension Collection where Element: Equatable {
 
 /// A sequence from splitting a Collection lazily.
 public struct LazySplitSequence<Base: Collection>: IteratorProtocol, LazySequenceProtocol where
-	Base.Element: Equatable {
+	Base.Element: Equatable
+{
 	public fileprivate(set) var remaining: Base.SubSequence?
 	public let separator: Base.Element
 	public let allowEmptySlices: Bool
@@ -44,15 +45,16 @@ public struct LazySplitSequence<Base: Collection>: IteratorProtocol, LazySequenc
 	}
 }
 
-extension LazyCollectionProtocol where Elements.Element: Equatable {
+public extension LazyCollectionProtocol where Elements.Element: Equatable {
 	/// Creates a lazy sequence by splitting this Collection repeatedly.
 	///
 	/// - Parameters:
 	///   - separator: The element of this collection to split over.
 	///   - allowEmptySlices: If there are two or more separators in a row, or this Collection begins or ends with
 	///     a separator, should empty slices be emitted? Defaults to false.
-	public func split(
-		separator: Elements.Element, allowEmptySlices: Bool = false) -> LazySplitSequence<Elements> {
+	func split(
+		separator: Elements.Element, allowEmptySlices: Bool = false) -> LazySplitSequence<Elements>
+	{
 		LazySplitSequence(self.elements, separator: separator, allowEmptySlices: allowEmptySlices)
 	}
 }
@@ -60,7 +62,8 @@ extension LazyCollectionProtocol where Elements.Element: Equatable {
 /// A sequence from splitting a series of Collections lazily, as if they were one Collection.
 public struct PartialSourceLazySplitSequence<Base: Collection>: IteratorProtocol, LazySequenceProtocol where
 	Base.Element: Equatable,
-	Base.SubSequence: RangeReplaceableCollection {
+	Base.SubSequence: RangeReplaceableCollection
+{
 	private var gs: LazyMapSequence<AnyIterator<Base>, LazySplitSequence<Base>>.Iterator
 	private var g: LazySplitSequence<Base>?
 

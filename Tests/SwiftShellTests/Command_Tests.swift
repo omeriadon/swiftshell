@@ -202,7 +202,7 @@ public class XCTestCase_TestOutput: XCTestCase {
 	var test_stdout: FileHandle!
 	var test_stderr: FileHandle!
 
-	public override func setUp() {
+	override public func setUp() {
 		let outputpipe = Pipe()
 		main.stdout = FileHandleStream(outputpipe.fileHandleForWriting, encoding: .utf8)
 		test_stdout = outputpipe.fileHandleForReading

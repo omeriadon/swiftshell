@@ -49,8 +49,8 @@ public protocol CommandRunning {
 	var context: Context { get }
 }
 
-extension CommandRunning where Self: Context {
-	public var context: Context { self }
+public extension CommandRunning where Self: Context {
+	var context: Context { self }
 }
 
 extension CommandRunning {
@@ -217,9 +217,9 @@ public final class RunOutput {
 	}
 }
 
-extension CommandRunning {
+public extension CommandRunning {
 	@available(*, unavailable, message: "Use `run(...).stdout` instead.")
-	@discardableResult public func run(_ executable: String, _ args: Any ..., combineOutput: Bool = false) -> String {
+	@discardableResult func run(_ executable: String, _ args: Any ..., combineOutput: Bool = false) -> String {
 		fatalError()
 	}
 
@@ -228,7 +228,7 @@ extension CommandRunning {
 	/// - parameter executable: path to an executable, or the name of an executable in PATH.
 	/// - parameter args: the arguments, one string for each.
 	/// - parameter combineOutput: if true then stdout and stderror go to the same stream. Default is false.
-	@discardableResult public func run(_ executable: String, _ args: Any ..., combineOutput: Bool = false) -> RunOutput {
+	@discardableResult func run(_ executable: String, _ args: Any ..., combineOutput: Bool = false) -> RunOutput {
 		let stringargs = args.flatten().map(String.init(describing:))
 		let asyncCommand = AsyncCommand(unlaunched: createProcess(executable, args: stringargs), combineOutput: combineOutput)
 		return RunOutput(launch: asyncCommand)
@@ -357,7 +357,7 @@ public final class AsyncCommand: PrintedAsyncCommand {
 	///
 	/// - Parameter handler: A closure taking this AsyncCommand as input, returning nothing.
 	/// - Returns: This AsyncCommand.
-	@discardableResult public override func onCompletion(_ handler: @escaping (AsyncCommand) -> Void) -> Self {
+	@discardableResult override public func onCompletion(_ handler: @escaping (AsyncCommand) -> Void) -> Self {
 		process.terminationHandler = { _ in
 			handler(self)
 		}
@@ -365,7 +365,7 @@ public final class AsyncCommand: PrintedAsyncCommand {
 	}
 }
 
-extension CommandRunning {
+public extension CommandRunning {
 	/**
 	 Runs executable and returns before it is finished.
 
@@ -373,7 +373,7 @@ extension CommandRunning {
 	 - parameter executable: Path to an executable file. If not then exit.
 	 - parameter args:       Arguments to the executable.
 	 */
-	public func runAsync(_ executable: String, _ args: Any ..., file: String = #file, line: Int = #line) -> AsyncCommand {
+	func runAsync(_ executable: String, _ args: Any ..., file: String = #file, line: Int = #line) -> AsyncCommand {
 		let stringargs = args.flatten().map(String.init(describing:))
 		return AsyncCommand(launch: createProcess(executable, args: stringargs), file: file, line: line)
 	}
@@ -386,7 +386,7 @@ extension CommandRunning {
 	 - parameter executable: Path to an executable file. If not then exit.
 	 - parameter args:       Arguments to the executable.
 	 */
-	public func runAsyncAndPrint(_ executable: String, _ args: Any ..., file: String = #file, line: Int = #line) -> PrintedAsyncCommand {
+	func runAsyncAndPrint(_ executable: String, _ args: Any ..., file: String = #file, line: Int = #line) -> PrintedAsyncCommand {
 		let stringargs = args.flatten().map(String.init(describing:))
 		return PrintedAsyncCommand(launch: createProcess(executable, args: stringargs), file: file, line: line)
 	}
@@ -394,7 +394,7 @@ extension CommandRunning {
 
 // MARK: runAndPrint
 
-extension CommandRunning {
+public extension CommandRunning {
 	/**
 	 Runs executable and prints output and errors.
 
@@ -405,7 +405,7 @@ extension CommandRunning {
 
 	 `CommandError.inAccessibleExecutable(path: String)` if 'executable’ turned out to be not so executable after all.
 	 */
-	public func runAndPrint(_ executable: String, _ args: Any ...) throws {
+	func runAndPrint(_ executable: String, _ args: Any ...) throws {
 		let stringargs = args.flatten().map(String.init(describing:))
 		let process = createProcess(executable, args: stringargs)
 

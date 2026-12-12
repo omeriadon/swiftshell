@@ -4,12 +4,12 @@ import PackageDescription
 let package = Package(
 	name: "SwiftShell",
 	platforms: [
-		.macOS(.v10_13)
+		.macOS(.v10_13),
 	],
 	products: [
 		.library(
 			name: "SwiftShell",
-			targets: ["SwiftShell"])
+			targets: ["SwiftShell"]),
 	],
 	targets: [
 		.target(
@@ -27,5 +27,4 @@ let package = Package(
 			name: "GeneralTests",
 			dependencies: ["SwiftShell"]),
 	],
-	swiftLanguageVersions: [.v4_2, .v5]
-)
+	swiftLanguageVersions: [.v4_2, .v5])
